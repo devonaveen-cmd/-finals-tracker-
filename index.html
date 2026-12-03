@@ -140,7 +140,7 @@
   --r-sm: 9px;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html { color-scheme: dark; }
 
@@ -1023,6 +1023,233 @@ body.decor-subtle .forest { opacity: 0.5; }
 .cal-cell.half .wd { color: var(--w2); opacity: 0.8; }
 @media (max-width: 900px) { .matrix { min-width: 820px; } }
 
+/* ==========================================================================
+   v5 — iPhone-first: safe areas, 44px targets, bottom bar, focus room
+   ========================================================================== */
+
+.botbar { display: none; }
+.sheet { display: none; }
+
+.only-mobile { display: none; }
+
+/* ---- the focus room ------------------------------------------------------ */
+.pomo-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pomo-modes { display: flex; gap: 6px; }
+.pomo-ring { position: relative; display: inline-block; line-height: 0; }
+.pomo-ring svg { display: block; transform: rotate(-90deg); }
+.pomo-ring .mid {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.pomo-time {
+  font-size: 52px; font-weight: 300; letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums; line-height: 1; color: var(--text);
+}
+.pomo-sub { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+.pomo-controls { display: flex; gap: 8px; align-items: center; }
+.pomo-controls .btn { padding: 11px 20px; font-size: 12px; }
+.pomo-setup { display: flex; gap: 8px; width: 100%; flex-wrap: wrap; }
+.pomo-setup select { flex: 1 1 140px; min-width: 0; }
+
+.log-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px 26px;
+  gap: 8px; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.log-row:last-child { border-bottom: 0; }
+.log-t { font-size: 10.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.log-n { font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 6px; min-width: 0; }
+.log-n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-m { font-size: 11px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+
+.wbars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 6px; align-items: end; height: 110px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.wb-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; height: 100%; min-width: 0; }
+.wb-col i { display: block; width: 100%; max-width: 26px; border-radius: 4px 4px 2px 2px; background: var(--os); min-height: 2px; }
+.wb-col span { font-size: 8px; color: var(--dim); }
+
+/* ==========================================================================
+   MOBILE  (iPhone X and everything smaller)
+   ========================================================================== */
+@media (max-width: 900px) {
+  .menubtn { display: none !important; }
+  .tabs { display: none; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-size: 15px; }
+
+  .topbar {
+    padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+    gap: 10px;
+  }
+  .brand .mark { width: 26px; height: 26px; flex-basis: 26px; }
+  .brand .bt { font-size: 15px; }
+  .brand .bs { display: none; }
+  .daychip { display: none; }
+  .iconbtn { width: 40px; height: 40px; }
+  .iconbtn svg { width: 16px; height: 16px; }
+
+  .page {
+    padding: 14px max(12px, env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  /* bottom tab bar */
+  .botbar {
+    display: flex;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 45;
+    padding: 4px max(6px, env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right));
+    background: rgba(0, 0, 0, 0.9);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--line);
+  }
+  .botbar a, .botbar button {
+    flex: 1 1 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    padding: 6px 2px;
+    border: 0; background: transparent;
+    color: var(--dim);
+    font-family: var(--sans); font-size: 9px; font-weight: 600; letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: 10px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .botbar a svg, .botbar button svg { width: 21px; height: 21px; }
+  .botbar a.active { color: var(--text); }
+  .botbar a.active svg { color: var(--text); }
+  .botbar a:active, .botbar button:active { background: rgba(255,255,255,0.06); }
+
+  /* more sheet */
+  .sheet {
+    display: block;
+    position: fixed; inset: 0; z-index: 70;
+    background: rgba(0,0,0,0.72);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0; pointer-events: none; transition: opacity 0.22s;
+  }
+  .sheet.open { opacity: 1; pointer-events: auto; }
+  .sheet-panel {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: #0B0B0E;
+    border-top-left-radius: 18px; border-top-right-radius: 18px;
+    border-top: 1px solid var(--line-2);
+    padding: 10px 14px calc(18px + env(safe-area-inset-bottom));
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.22,1,0.36,1);
+  }
+  .sheet.open .sheet-panel { transform: none; }
+  .sheet-grab { width: 38px; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.2); margin: 0 auto 12px; }
+  .sheet a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 10px; min-height: 52px;
+    color: var(--text); text-decoration: none; font-size: 15px;
+    border-radius: 10px;
+  }
+  .sheet a:active { background: rgba(255,255,255,0.06); }
+  .sheet a svg { width: 18px; height: 18px; color: var(--dim); }
+  .sheet a .d { font-size: 11px; color: var(--dim); margin-left: auto; }
+
+  /* touch targets */
+  .cbox { width: 24px; height: 24px; flex-basis: 24px; border-width: 1.5px; }
+  .cbox:checked::after { left: 8px; top: 3.5px; width: 5px; height: 10px; }
+  .topic { padding: 11px 4px; gap: 12px; }
+  .topic .tt { font-size: 13.5px; }
+  .topic .num { font-size: 10px; min-width: 40px; flex-basis: 40px; }
+  .topic .tools { gap: 4px; }
+  .tool { width: 34px; height: 34px; }
+  .tool svg { width: 15px; height: 15px; }
+  .day-nav a { width: 42px; height: 42px; }
+  .day-head > .row:last-child { margin-left: auto; }
+  .chip { padding: 9px 13px; font-size: 11px; }
+  .mood-btn { padding: 9px 12px; font-size: 12px; min-height: 40px; }
+  .sess-head { padding: 14px 12px; min-height: 64px; }
+  .sess-title .nm { font-size: 16.5px; }
+  .btn { padding: 11px 16px; font-size: 12px; min-height: 44px; }
+  .btn.tiny { padding: 9px 13px; min-height: 40px; font-size: 11px; }
+  .acc-head { padding: 14px 12px; min-height: 56px; }
+  .sec-head { padding: 13px 2px 9px; min-height: 44px; }
+  .cal-cell { min-height: 76px; }
+  .switch .track { width: 44px; height: 26px; }
+  .switch .track::after { width: 22px; height: 22px; }
+  .switch input:checked + .track::after { transform: translateX(18px); }
+
+  /* iOS zooms any field under 16px */
+  input, textarea, select, .input, .field, .search input { font-size: 16px !important; }
+  .note-box textarea { font-size: 17px !important; }
+  .journal .quote-input { font-size: 18px !important; }
+
+  /* type scale */
+  h1 { font-size: 28px; }
+  .p-title { font-size: 18px; }
+  .p-sub { font-size: 12px; }
+  .p-head { gap: 10px; }
+  .hero-meta { gap: 14px; }
+  .ringcell { padding: 10px 4px; }
+  .ringrow { gap: 8px; }
+  .tiles { gap: 8px; }
+  .tile { padding: 11px 12px; }
+  .tile .tv { font-size: 20px; }
+  .weeks { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .week { padding: 10px; }
+  .cal { grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-dow { display: block; font-size: 7px; letter-spacing: 0.06em; }
+  .cal-blank { display: block; min-height: 0; }
+  .cal-cell { min-height: 62px; padding: 6px 5px; gap: 4px; border-radius: 8px; }
+  .cal-cell .dn { font-size: 12px; }
+  .cal-cell .wd { display: none; }
+  .cal-cell .pct { font-size: 8px; }
+  .cal-cell .dots i { width: 4px; height: 4px; }
+  .cal-cell .mood { top: 6px; right: 6px; width: 5px; height: 5px; }
+  .subj-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .subj-card { padding: 12px; }
+  .subj-card .nm { font-size: 14.5px; }
+  .subj-card .bl { display: none; }
+  .subj-card .pc { font-size: 18px; }
+
+  /* mobile matrix: week by week, no sideways scrolling */
+  .only-mobile { display: block; }
+  .only-desktop { display: none !important; }
+  .wm { display: flex; flex-direction: column; gap: 10px; }
+  .wm-week { border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px 8px; background: var(--panel-2); }
+  .wm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .wm-head .wn { font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .wm-head .wd { font-size: 9.5px; color: var(--dim); }
+  .wm-grid { display: grid; grid-template-columns: 30px repeat(7, 1fr); gap: 4px; align-items: center; }
+  .wm-dn { font-size: 8.5px; color: var(--dim); text-align: center; line-height: 1.1; padding-bottom: 2px; }
+  .wm-dn b { display: block; font-size: 9.5px; color: var(--muted); }
+  .wm-dn.rest b { color: rgba(255,255,255,0.2); }
+  .wm-lab { font-size: 9px; font-weight: 600; letter-spacing: 0.06em; }
+  .wm-cell {
+    display: block; height: 30px; border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.07); background: transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wm-cell.half { height: 18px; align-self: end; }
+  .wm-cell.rest { height: 8px; align-self: center; border-style: dashed; border-color: rgba(255,255,255,0.08); pointer-events: none; }
+  .wm-cell.none { border: 0; background: transparent !important; }
+  .wm-cell.none::after { content: ""; display: block; width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.12); margin: 13px auto; }
+  .wm-cell.today { box-shadow: 0 0 0 1.5px rgba(255,255,255,0.6); }
+  .wm-cell:active { transform: scale(0.92); }
+
+  /* focus room */
+  .pomo-time { font-size: 46px; }
+  .log-row { grid-template-columns: 44px 1fr 44px 34px; }
+  .log-row .tool { width: 30px; height: 30px; }
+}
+
+@media (max-width: 380px) {
+  .pomo-time { font-size: 42px; }
+  .cal-cell { min-height: 56px; padding: 5px 4px; }
+  .cal-cell .dn { font-size: 11px; }
+  .wm-cell { height: 26px; }
+  .wm-cell.half { height: 16px; }
+}
+
 </style>
 </head>
 <body>
@@ -1042,6 +1269,9 @@ body.decor-subtle .forest { opacity: 0.5; }
 </header>
 
 <main class="page" id="view"></main>
+
+<nav class="botbar" id="botnav" aria-label="Sections"></nav>
+<div id="sheet-root"></div>
 
 <div id="modal-root"></div>
 <div class="toast-wrap" id="toast-root"></div>
@@ -2362,7 +2592,9 @@ var ICON = {
   search: '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
-  candle: '<path d="M12 3c2 3 1 5-1 6c-1-2-2-3 1-6z"/><path d="M9 9h6v11a3 3 0 0 1-6 0z"/><path d="M6 21h12"/>'
+  candle: '<path d="M12 3c2 3 1 5-1 6c-1-2-2-3 1-6z"/><path d="M9 9h6v11a3 3 0 0 1-6 0z"/><path d="M6 21h12"/>',
+  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 2M9.5 2.5h5M12 2.5v2"/>',
+  focus: '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M18 3v3h3"/>'
 };
 
 function icon(name, cls) {
@@ -2551,12 +2783,48 @@ function sessionOf(dayN, sid) {
 var NAV_ITEMS = [
   { key: 'dashboard', label: 'Almanac', icon: 'compass', href: '#/dashboard' },
   { key: 'day', label: 'Today', icon: 'sun', href: '#/day' },
+  { key: 'focus', label: 'Focus', icon: 'timer', href: '#/focus' },
   { key: 'calendar', label: 'Month', icon: 'calendar', href: '#/calendar' },
   { key: 'library', label: 'Subjects', icon: 'library', href: '#/library' },
   { key: 'analytics', label: 'Tracker', icon: 'chart', href: '#/analytics' },
   { key: 'revision', label: 'Revision', icon: 'repeat', href: '#/revision' },
   { key: 'settings', label: 'Settings', icon: 'cog', href: '#/settings' }
 ];
+
+var BOT_ITEMS = [
+  { key: 'dashboard', label: 'Almanac', icon: 'compass', href: '#/dashboard' },
+  { key: 'day', label: 'Today', icon: 'sun', href: '#/day' },
+  { key: 'focus', label: 'Focus', icon: 'timer', href: '#/focus' },
+  { key: 'library', label: 'Subjects', icon: 'library', href: '#/library' }
+];
+var SHEET_ITEMS = [
+  { key: 'calendar', label: 'Month calendar', icon: 'calendar', d: 'Every page at a glance' },
+  { key: 'analytics', label: 'Study tracker', icon: 'chart', d: 'Progress, streaks, balance' },
+  { key: 'revision', label: 'Revision room', icon: 'repeat', d: 'Second reading, crib sheet' },
+  { key: 'settings', label: 'Settings & ledger', icon: 'cog', d: 'Backup, validation, room' }
+];
+
+function botNavHTML(route) {
+  var h = BOT_ITEMS.map(function (n) {
+    var href = n.key === 'day' ? '#/day/' + CURRENT_DAY : n.href;
+    return '<a class="' + (route.name === n.key ? 'active' : '') + '" href="' + href + '">' +
+      icon(n.icon) + '<span>' + n.label + '</span></a>';
+  }).join('');
+  var moreActive = SHEET_ITEMS.some(function (n) { return n.key === route.name; });
+  h += '<button data-act="open-sheet" class="' + (moreActive ? 'active' : '') + '">' + icon('menu') + '<span>More</span></button>';
+  return h;
+}
+
+function sheetHTML(route) {
+  return '<div class="sheet" id="sheet"><div class="sheet-panel" data-sheet-panel="1">' +
+    '<div class="sheet-grab"></div>' +
+    SHEET_ITEMS.map(function (n) {
+      return '<a href="#/' + n.key + '">' + icon(n.icon) + '<span>' + n.label + '</span><span class="d">' + n.d + '</span></a>';
+    }).join('') +
+    '<div class="rule"></div>' +
+    '<a href="#/day/' + CURRENT_DAY + '">' + icon('sun') + '<span>Today\u2019s page</span><span class="d">' + fmtDate(CURRENT_DAY) + '</span></a>' +
+    '</div></div>';
+}
 
 function navHTML(route) {
   return NAV_ITEMS.map(function (n) {
@@ -2610,7 +2878,8 @@ function viewDashboard() {
     '<div class="p-title">The month, subject by subject</div>' +
     '<div class="p-sub">Fridays are free, Saturdays carry half a load, 30–31 December are holidays. Tap any square to open that day.</div>' +
     '</div><div class="p-meta"><b>' + g.done + '</b> / 315 ticks · <b>' + g.days100 + '</b> perfect days</div></div>' +
-    matrixHTML() +
+    '<div class="only-desktop">' + matrixHTML() + '</div>' +
+    '<div class="only-mobile">' + matrixMobileHTML() + '</div>' +
     '<div class="rule"></div>' +
     '<div class="weeks">' + [1, 2, 3, 4, 5].map(function (w) {
       var s2 = weekStats(w);
@@ -2654,8 +2923,10 @@ function viewDashboard() {
       '<div class="p-head"><div><div class="p-label" style="color:' + weekColor(CURRENT_DAY) + '"><i></i>' +
       (day.type === 'half' ? 'Half day' : 'Day ' + DAY_BY_NUMBER[CURRENT_DAY].studyIndex) + ' · week ' + weekOf(CURRENT_DAY) + '</div>' +
       '<div class="p-title">' + fmtDate(CURRENT_DAY) + '</div>' +
-      '<div class="p-sub">' + day.topicCount + ' topics · about ' + fmtMin(day.minutes) + ' of study</div></div>' +
-      '<a class="btn tiny" href="#/day/' + CURRENT_DAY + '">Open page ' + icon('chevron') + '</a></div>' +
+      '<div class="p-sub">' + day.topicCount + ' topics · about ' + fmtMin(day.minutes) + ' of study' +
+      (pomoToday().minutes ? ' · <b style="color:var(--os)">' + fmtMin(pomoToday().minutes) + ' focused</b>' : '') + '</div></div>' +
+      '<div class="row" style="gap:6px"><a class="btn tiny" href="#/focus">' + icon('timer') + 'Focus</a>' +
+      '<a class="btn tiny" href="#/day/' + CURRENT_DAY + '">Open page ' + icon('chevron') + '</a></div></div>' +
       '<div class="stack" style="gap:8px">' + day.sessions.map(function (s) {
         var sj = subj(s.subjectId);
         return '<a href="#/day/' + CURRENT_DAY + '" style="text-decoration:none;color:inherit;display:block">' +
@@ -3433,11 +3704,189 @@ function viewSettings() {
 }
 
 
+/* ------------------------------------------------------- matrix (mobile) */
+function matrixMobileHTML() {
+  var h = '<div class="wm">';
+  for (var w = 1; w <= 5; w++) {
+    var b = weekBounds(w), span = b.b - b.a + 1;
+    var cols = '30px repeat(' + span + ', 1fr)';
+    h += '<div class="wm-week"><div class="wm-head">' +
+      '<span class="wn" style="color:' + WEEK_COLORS[w - 1] + '">Week ' + w + '</span>' +
+      '<span class="wd">' + weekRange(w) + '</span></div>' +
+      '<div class="wm-grid" style="grid-template-columns:' + cols + '">';
+    h += '<div></div>';
+    for (var d = b.a; d <= b.b; d++) {
+      var dd = DAY_BY_NUMBER[d];
+      h += '<div class="wm-dn' + (dd.weight ? '' : ' rest') + '"><b>' + dd.dom + '</b>' + dd.weekdayShort.charAt(0) + '</div>';
+    }
+    SUBJECTS.forEach(function (s) {
+      h += '<div class="wm-lab" style="color:' + s.accent + '">' + s.code + '</div>';
+      for (var d2 = b.a; d2 <= b.b; d2++) {
+        var day = DAY_BY_NUMBER[d2], sess = sessionOf(d2, s.id);
+        if (!sess) {
+          h += day.weight ? '<span class="wm-cell none"></span>' : '<span class="wm-cell rest"></span>';
+          continue;
+        }
+        var p = sess.pct / 100;
+        var bg = p === 0 ? 'transparent' : hexA(s.accent, (0.14 + 0.78 * p).toFixed(2));
+        h += '<a class="wm-cell' + (day.type === 'half' ? ' half' : '') + (d2 === CURRENT_DAY ? ' today' : '') +
+          '" href="#/day/' + d2 + '" style="background:' + bg + ';border-color:' +
+          (p === 1 ? hexA(s.accent, 0.95) : 'rgba(255,255,255,0.07)') + '"></a>';
+      }
+    });
+    h += '</div></div>';
+  }
+  return h + '</div>';
+}
+
+/* ------------------------------------------------------------ focus room */
+var POMO_LABEL = { focus: 'Focus', short: 'Short break', long: 'Long break' };
+
+function mmss(ms) {
+  var t = Math.max(0, Math.round(ms / 1000));
+  return pad2(Math.floor(t / 60)) + ':' + pad2(t % 60);
+}
+
+function pomoRingSVG(size, color) {
+  var sw = 9, r = (size - sw * 2 - 4) / 2, c = 2 * Math.PI * r;
+  return '<svg width="' + size + '" height="' + size + '">' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="' + sw + '"/>' +
+    '<circle data-pomo-ring cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + color +
+    '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) +
+    '" stroke-dashoffset="' + c.toFixed(1) + '" style="transition:stroke-dashoffset .4s linear"/></svg>';
+}
+
+function viewFocus() {
+  var p = state.pomo;
+  var dur = pomoDur(p.mode), left = pomoLeft();
+  var today = pomoToday();
+  var week = pomoWeek();
+  var bySub = pomoBySubject();
+  var totalMin = p.log.reduce(function (a, x) { return a + x.minutes; }, 0);
+  var streak = pomoStreak();
+  var accent = subj(p.subjectId) ? subj(p.subjectId).accent : 'var(--ds)';
+
+  var h = '<div class="between" style="margin-bottom:14px"><div>' +
+    '<div class="eyebrow">Pomodoro · time you actually spent</div>' +
+    '<h1 style="margin-top:4px">The focus room</h1></div>' +
+    '<div class="p-meta"><b>' + today.count + '</b> today · <b>' + today.minutes + '</b> min · <b>' + Math.round(totalMin / 60 * 10) / 10 + '</b> h all time</div></div>';
+
+  h += '<div class="grid g-21" style="align-items:start">';
+
+  /* timer */
+  h += '<section class="panel"><div class="pomo-wrap">' +
+    '<div class="pomo-modes">' + ['focus', 'short', 'long'].map(function (m) {
+      return '<button class="chip ' + (p.mode === m ? 'on' : '') + '" data-act="pomo-mode" data-m="' + m + '">' + POMO_LABEL[m] + '</button>';
+    }).join('') + '</div>' +
+    '<div class="pomo-ring">' + pomoRingSVG(260, accent) +
+    '<div class="mid"><div class="pomo-time" data-pomo-time>' + mmss(left) + '</div>' +
+    '<div class="pomo-sub">' + POMO_LABEL[p.mode] + (p.running ? ' · running' : '') + '</div></div></div>' +
+    '<div class="pomo-controls">' +
+    '<button class="btn solid" data-act="pomo-toggle">' + icon(p.running ? 'pause' : 'play') + (p.running ? 'Pause' : 'Start') + '</button>' +
+    '<button class="btn" data-act="pomo-reset">' + icon('repeat') + 'Reset</button>' +
+    '<button class="btn" data-act="pomo-skip">Skip ' + icon('chevron') + '</button>' +
+    '</div>' +
+    '<div class="pomo-setup">' +
+    '<select data-pomo="subject" aria-label="Subject">' + SUBJECTS.map(function (s) {
+      return '<option value="' + s.id + '" ' + (p.subjectId === s.id ? 'selected' : '') + '>' + esc(s.short) + '</option>';
+    }).join('') + '</select>' +
+    '<select data-pomo="topic" aria-label="Topic">' +
+    '<option value="">Any topic</option>' +
+    TOPICS_BY_SUBJECT[p.subjectId].map(function (t) {
+      return '<option value="' + t.id + '" ' + (p.topicId === t.id ? 'selected' : '') + '>' + esc(t.num + ' ' + t.title) + '</option>';
+    }).join('') + '</select></div>' +
+    '<div class="tiny" style="color:var(--dim);text-align:center">Every finished focus block is logged against the subject you pick here.</div>' +
+    '</div></section>';
+
+  /* right column */
+  h += '<div class="stack">' +
+    '<section class="panel"><div class="p-head" style="margin-bottom:10px"><div>' +
+    '<div class="p-label" style="color:var(--os)"><i></i>Today</div>' +
+    '<div class="p-title"><span style="font-family:var(--sans);font-style:normal;font-weight:600">' + today.count +
+    '</span> ' + (today.count === 1 ? 'pomodoro' : 'pomodoros') + '</div></div>' +
+    ring(pctInt(today.count, p.settings.goal), 78, 'of ' + p.settings.goal, 'var(--os)') + '</div>' +
+    '<div class="kv"><span class="k">Focus time today</span><span class="v">' + fmtMin(today.minutes) + '</span></div>' +
+    '<div class="kv"><span class="k">Goal</span><span class="v">' + p.settings.goal + ' pomodoros</span></div>' +
+    '<div class="kv"><span class="k">Day streak</span><span class="v">' + plural(streak, 'day') + '</span></div>' +
+    '<div class="kv"><span class="k">All time</span><span class="v">' + plural(p.log.length, 'session') + ' · ' + fmtMin(totalMin) + '</span></div>' +
+    '</section>' +
+
+    '<section class="panel"><div class="p-label" style="color:var(--ie)"><i></i>Lengths</div>' +
+    '<div class="grid g2" style="gap:8px;margin-top:8px">' +
+    [['focus', 'Focus', p.settings.focus], ['short', 'Short break', p.settings.short], ['long', 'Long break', p.settings.long], ['goal', 'Daily goal', p.settings.goal]].map(function (row) {
+      return '<label style="display:block"><span class="label-sm">' + row[1] + '</span>' +
+        '<input class="input" type="number" min="1" max="120" value="' + row[2] + '" data-pomo-num="' + row[0] + '"></label>';
+    }).join('') + '</div>' +
+    '<div class="stack" style="gap:10px;margin-top:12px">' +
+    '<label class="switch"><input type="checkbox" data-act="pomo-auto" ' + (p.settings.auto ? 'checked' : '') + '><span class="track"></span><span class="lbl">Auto-start the next block</span></label>' +
+    '<label class="switch"><input type="checkbox" data-act="pomo-sound" ' + (p.settings.sound ? 'checked' : '') + '><span class="track"></span><span class="lbl">Bell when a block ends</span></label>' +
+    '</div></section>' +
+    '</div></div>';
+
+  /* week */
+  var maxWeek = Math.max.apply(null, week.map(function (d) { return d.minutes; }).concat([1]));
+  h += '<div class="grid g-21" style="margin-top:14px">' +
+    '<section class="panel"><div class="p-head"><div><div class="p-label" style="color:var(--os)"><i></i>Last seven days</div>' +
+    '<div class="p-title">Focus minutes</div></div>' +
+    '<div class="p-meta"><b>' + week.reduce(function (a, d) { return a + d.minutes; }, 0) + '</b> min</div></div>' +
+    '<div class="wbars">' + week.map(function (d) {
+      var hp = Math.max(3, Math.round(d.minutes / maxWeek * 84));
+      return '<div class="wb-col" title="' + d.label + ' · ' + d.minutes + ' min">' +
+        '<i style="height:' + hp + 'px;background:' + (d.minutes ? 'var(--os)' : 'rgba(255,255,255,0.08)') + '"></i>' +
+        '<span>' + d.short + '</span></div>';
+    }).join('') + '</div></section>' +
+    '<section class="panel"><div class="p-head"><div><div class="p-label" style="color:var(--es)"><i></i>By subject</div>' +
+    '<div class="p-title">Where the time went</div></div></div>' +
+    (bySub.length ? bySub.map(function (r) {
+      var sj = subj(r.subjectId);
+      var pct = totalMin ? Math.round(r.minutes / totalMin * 100) : 0;
+      return '<div style="margin-bottom:10px"><div class="between" style="margin-bottom:4px">' +
+        '<span class="tiny" style="display:flex;align-items:center;gap:6px;color:var(--text)"><i style="width:6px;height:6px;border-radius:50%;background:' + sj.accent + ';display:block"></i>' + esc(sj.short) + '</span>' +
+        '<span class="tiny num" style="color:var(--dim)">' + fmtMin(r.minutes) + ' · ' + pct + '%</span></div>' +
+        '<div class="sbar"><i style="width:' + pct + '%;background:' + sj.accent + '"></i></div></div>';
+    }).join('') : '<div class="tiny" style="color:var(--dim)">No sessions yet — start the timer and the first one lands here.</div>') +
+    '</section></div>';
+
+  /* log */
+  h += '<section class="panel" style="margin-top:14px"><div class="p-head"><div>' +
+    '<div class="p-label"><i style="background:var(--dim)"></i>Log</div>' +
+    '<div class="p-title">Every session you have finished</div></div>' +
+    '<div class="p-meta">' + plural(p.log.length, 'session') + '</div></div>' +
+    (p.log.length ? (function () {
+      var out = '', lastDate = '';
+      p.log.slice().reverse().slice(0, 60).forEach(function (r) {
+        var d = new Date(r.end);
+        var dateKey = isoOf(d);
+        if (dateKey !== lastDate) {
+          out += '<div class="label-sm" style="margin-top:10px">' + dayLong2(d) + '</div>';
+          lastDate = dateKey;
+        }
+        var sj = subj(r.subjectId);
+        out += '<div class="log-row"><span class="log-t">' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + '</span>' +
+          '<span class="log-n"><i style="width:6px;height:6px;border-radius:50%;background:' + sj.accent + ';display:block;flex:0 0 6px"></i>' +
+          '<span>' + esc(sj.short) + (r.topicId && TOPIC_BY_ID[r.topicId] ? ' · ' + esc(TOPIC_BY_ID[r.topicId].num) : '') + '</span></span>' +
+          '<span class="log-m">' + r.minutes + 'm</span>' +
+          '<button class="tool" data-act="del-pomo" data-id="' + r.id + '" title="Delete">' + icon('x') + '</button></div>';
+      });
+      return out;
+    })() : emptyState('No sessions yet.', 'Press start — twenty-five quiet minutes is all it takes.', ART.fir(1))) +
+    '</section>';
+
+  return h;
+}
+
+function dayLong2(d) {
+  var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  return WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()];
+}
+
+
 /* ==========================================================================
    APPLICATION CORE — state, persistence, routing, interaction, ambience
    ========================================================================== */
 
-var BUILD_STAMP = 'v4.0.0 · 29 study days · 1 Dec – 5 Jan';
+var BUILD_STAMP = 'v5.0.0 · focus room · iPhone-ready';
 var STORE_KEY = 'xmas.almanac.v1';
 
 var state = null;
@@ -3483,7 +3932,17 @@ function blankState() {
     reminders: [],
     goals: [],
     revChecks: {},
-    settings: { snow: true, sound: false, decor: 'full' }
+    settings: { snow: true, sound: false, decor: 'full' },
+    pomo: pomoDefault()
+  };
+}
+
+function pomoDefault() {
+  return {
+    mode: 'focus', running: false, endsAt: null, remaining: 25 * 60000, startedAt: null,
+    subjectId: 'ds', topicId: '', cycle: 0,
+    settings: { focus: 25, short: 5, long: 15, untilLong: 4, auto: false, sound: true, goal: 8 },
+    log: []
   };
 }
 
@@ -3506,6 +3965,21 @@ function loadState() {
       s.settings.decor = ['full', 'subtle', 'plain'].indexOf(p.settings.decor) !== -1 ? p.settings.decor : 'full';
     }
     if (p.created) s.created = p.created;
+    if (p.pomo && typeof p.pomo === 'object') {
+      var d = pomoDefault();
+      s.pomo = {
+        mode: ['focus', 'short', 'long'].indexOf(p.pomo.mode) !== -1 ? p.pomo.mode : d.mode,
+        running: !!p.pomo.running,
+        endsAt: typeof p.pomo.endsAt === 'number' ? p.pomo.endsAt : null,
+        remaining: typeof p.pomo.remaining === 'number' ? p.pomo.remaining : d.remaining,
+        startedAt: p.pomo.startedAt || null,
+        subjectId: p.pomo.subjectId && SUBJECT_BY_ID[p.pomo.subjectId] ? p.pomo.subjectId : d.subjectId,
+        topicId: p.pomo.topicId || '',
+        cycle: p.pomo.cycle || 0,
+        settings: Object.assign(d.settings, p.pomo.settings || {}),
+        log: Array.isArray(p.pomo.log) ? p.pomo.log : []
+      };
+    }
     return s;
   } catch (e) {
     return s;
@@ -3697,8 +4171,8 @@ function syncSnow() {
 
 /* -------------------------------------------------------------------- sound */
 var audioCtx = null;
-function chime() {
-  if (!state.settings.sound) return;
+function chime(force) {
+  if (!force && !state.settings.sound) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     [880, 1320, 1760].forEach(function (f, i) {
@@ -3784,7 +4258,7 @@ function parseRoute() {
     return { name: 'day', day: Math.max(1, Math.min(TOTAL_DAYS, isNaN(n) ? CURRENT_DAY : n)) };
   }
   if (name === 'library') return { name: 'library', subject: parts[1] || null };
-  if (['dashboard', 'calendar', 'analytics', 'revision', 'settings'].indexOf(name) === -1) return { name: 'dashboard' };
+  if (['dashboard', 'calendar', 'analytics', 'revision', 'settings', 'focus'].indexOf(name) === -1) return { name: 'dashboard' };
   return { name: name };
 }
 
@@ -3803,6 +4277,7 @@ function render() {
   else if (r.name === 'revision') html = viewRevision();
   else if (r.name === 'settings') html = viewSettings();
   else if (r.name === 'library') html = r.subject ? viewSubject(r.subject) : viewLibrary();
+  else if (r.name === 'focus') html = viewFocus();
 
   view.innerHTML = html;
   var chip = document.getElementById('chip-day');
@@ -3811,6 +4286,11 @@ function render() {
   if (chipTotal) chipTotal.textContent = TOTAL_DAYS;
   var navEl = document.getElementById('nav');
   if (navEl) navEl.classList.remove('open');
+  var bot = document.getElementById('botnav');
+  if (bot) bot.innerHTML = botNavHTML(r);
+  var sheetRoot = document.getElementById('sheet-root');
+  if (sheetRoot) sheetRoot.innerHTML = sheetHTML(r);
+  if (!state.pomo.running) document.title = 'The Christmas Study Almanac · December 2026';
   applyDecor();
 
   if (key !== lastRouteKey) {
@@ -4060,6 +4540,39 @@ function handleAct(act, d, el) {
     case 'nav-toggle':
       document.getElementById('nav').classList.toggle('open');
       break;
+    case 'open-sheet':
+      document.getElementById('sheet').classList.add('open');
+      break;
+    case 'close-sheet':
+      document.getElementById('sheet').classList.remove('open');
+      break;
+    case 'pomo-mode':
+      state.pomo.mode = d.m;
+      state.pomo.running = false; state.pomo.endsAt = null; state.pomo.startedAt = null;
+      state.pomo.remaining = pomoDur(d.m);
+      save(true); render();
+      break;
+    case 'pomo-toggle':
+      if (state.pomo.running) pomoPause(); else pomoStart();
+      render();
+      break;
+    case 'pomo-reset':
+      pomoReset(); render();
+      break;
+    case 'pomo-skip':
+      pomoFinish(true);
+      break;
+    case 'pomo-auto':
+      state.pomo.settings.auto = el.checked; save(true); render();
+      break;
+    case 'pomo-sound':
+      state.pomo.settings.sound = el.checked; save(true); render();
+      if (el.checked) chime(true);
+      break;
+    case 'del-pomo':
+      state.pomo.log = state.pomo.log.filter(function (r) { return r.id !== d.id; });
+      save(true); render();
+      break;
     case 'mood': {
       var md = parseInt(d.day, 10);
       state.days[md] = state.days[md] || {};
@@ -4082,8 +4595,119 @@ function handleAct(act, d, el) {
   }
 }
 
+/* ----------------------------------------------------------------- pomodoro */
+function isoOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function pomoDur(mode) {
+  var st = state.pomo.settings;
+  var m = mode === 'focus' ? st.focus : mode === 'short' ? st.short : st.long;
+  return Math.max(1, Math.round(m)) * 60000;
+}
+function pomoLeft() {
+  var p = state.pomo;
+  return p.running ? Math.max(0, p.endsAt - Date.now()) : p.remaining;
+}
+function pomoStart() {
+  var p = state.pomo;
+  if (p.running) return;
+  if (!p.remaining || p.remaining <= 0) p.remaining = pomoDur(p.mode);
+  p.endsAt = Date.now() + p.remaining;
+  p.running = true;
+  p.startedAt = Date.now();
+  save(true);
+}
+function pomoPause() {
+  var p = state.pomo;
+  if (!p.running) return;
+  p.remaining = pomoLeft();
+  p.running = false;
+  p.endsAt = null;
+  save(true);
+}
+function pomoReset() {
+  var p = state.pomo;
+  p.running = false; p.endsAt = null; p.startedAt = null;
+  p.remaining = pomoDur(p.mode);
+  save(true);
+}
+function pomoFinish(skipped) {
+  var p = state.pomo, now = Date.now();
+  var wasFocus = p.mode === 'focus';
+  var durMs = pomoDur(p.mode);
+  if (wasFocus && !skipped) {
+    p.log.push({
+      id: 'p' + now, start: new Date(now - durMs).toISOString(), end: new Date(now).toISOString(),
+      minutes: Math.round(durMs / 60000), subjectId: p.subjectId, topicId: p.topicId || ''
+    });
+    p.cycle = (p.cycle || 0) + 1;
+    p.mode = (p.cycle % Math.max(1, p.settings.untilLong) === 0) ? 'long' : 'short';
+  } else {
+    p.mode = 'focus';
+  }
+  p.running = false; p.endsAt = null; p.startedAt = null;
+  p.remaining = pomoDur(p.mode);
+  save(true);
+  if (!skipped) {
+    if (p.settings.sound) chime(true);
+    toast(wasFocus ? (p.mode === 'long' ? 'Four blocks. Long break earned.' : 'Block logged — take five.') : 'Break over. Back to the page.');
+    if (p.settings.auto) setTimeout(function () { pomoStart(); render(); }, 900);
+  }
+  render();
+}
+function pomoCatchUp() {
+  var p = state.pomo;
+  if (p && p.running && p.endsAt && Date.now() >= p.endsAt) pomoFinish(false);
+}
+function pomoTick() {
+  var p = state.pomo;
+  if (!p || !p.running) return;
+  var left = Math.max(0, p.endsAt - Date.now());
+  if (left <= 0) { pomoFinish(false); return; }
+  var prog = 1 - left / pomoDur(p.mode);
+  document.querySelectorAll('[data-pomo-time]').forEach(function (el) { el.textContent = mmss(left); });
+  document.querySelectorAll('[data-pomo-ring]').forEach(function (el) {
+    var c = parseFloat(el.getAttribute('stroke-dasharray')) || 0;
+    el.setAttribute('stroke-dashoffset', (c * (1 - prog)).toFixed(1));
+  });
+  document.title = mmss(left) + ' · ' + POMO_LABEL[p.mode] + ' — Christmas Study Almanac';
+}
+function pomoToday() {
+  var rows = state.pomo.log.filter(function (r) { return isoOf(new Date(r.end)) === TODAY_KEY; });
+  return { count: rows.length, minutes: rows.reduce(function (a, r) { return a + r.minutes; }, 0) };
+}
+function pomoWeek() {
+  var out = [];
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
+    var key = isoOf(d);
+    var min = state.pomo.log.filter(function (r) { return isoOf(new Date(r.end)) === key; })
+      .reduce(function (a, r) { return a + r.minutes; }, 0);
+    out.push({ label: dayLong2(d), short: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][d.getDay()], minutes: min });
+  }
+  return out;
+}
+function pomoBySubject() {
+  var m = {};
+  state.pomo.log.forEach(function (r) { m[r.subjectId] = (m[r.subjectId] || 0) + r.minutes; });
+  return Object.keys(m).map(function (k) { return { subjectId: k, minutes: m[k] }; })
+    .sort(function (a, b) { return b.minutes - a.minutes; });
+}
+function pomoStreak() {
+  var days = {};
+  state.pomo.log.forEach(function (r) { days[isoOf(new Date(r.end))] = 1; });
+  var n = 0, d = new Date();
+  d.setHours(12, 0, 0, 0);
+  if (!days[isoOf(d)]) d.setDate(d.getDate() - 1);
+  while (days[isoOf(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
 /* ------------------------------------------------------------------- events */
 document.addEventListener('click', function (e) {
+  var sheetEl = document.getElementById('sheet');
+  if (sheetEl && sheetEl.classList.contains('open') && !e.target.closest('.sheet-panel')) {
+    sheetEl.classList.remove('open');
+    if (!e.target.closest('[data-act]')) return;
+  }
   var modalBox = e.target.closest('.modal');
   var scrim = e.target.closest('.modal-scrim');
   if (scrim && !modalBox) { closeModal(); return; }
@@ -4134,6 +4758,27 @@ document.addEventListener('input', function (e) {
 });
 
 document.addEventListener('change', function (e) {
+  var el0 = e.target;
+  if (el0 && el0.getAttribute && el0.getAttribute('data-pomo')) {
+    var which = el0.getAttribute('data-pomo');
+    if (which === 'subject') {
+      state.pomo.subjectId = el0.value;
+      state.pomo.topicId = '';
+    } else {
+      state.pomo.topicId = el0.value;
+    }
+    save(true); render();
+    return;
+  }
+  if (el0 && el0.getAttribute && el0.getAttribute('data-pomo-num')) {
+    var key = el0.getAttribute('data-pomo-num');
+    var val = Math.max(1, Math.min(180, parseInt(el0.value, 10) || 1));
+    if (key === 'goal') state.pomo.settings.goal = val;
+    else state.pomo.settings[key] = val;
+    if (!state.pomo.running) state.pomo.remaining = pomoDur(state.pomo.mode);
+    save(true); render();
+    return;
+  }
   if (!e.target || e.target.id !== 'import-file') return;
   var f = e.target.files && e.target.files[0];
   if (!f) return;
@@ -4274,8 +4919,10 @@ function boot() {
   state = loadState();
   VM = buildVM();
 
+  pomoCatchUp();
   if (!location.hash) location.hash = '#/dashboard';
   render();
+  setInterval(pomoTick, 500);
   initSnow();
   applyDecor();
   document.body.classList.toggle('snow-on', state.settings.snow);
